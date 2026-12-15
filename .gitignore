@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Native builds
+native/objects_*/
+native/bin/
+*.o
+*.so
+
+# External software
+runtime_linux/
+
+# Analysis outputs
+examples/data/results/
+examples/data/summary/
+results/
+outputs/
+*.log
+
+# Private data and local configuration
+private/
+*.local.json
+.env
+
+# System files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
