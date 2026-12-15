@@ -1,0 +1,238 @@
+[
+  {
+    "stage": "AUXILIARY/W1000/IFAM_SLEMM/FINAL_AI",
+    "converged": true,
+    "seconds": 1.2141723912209272
+  },
+  {
+    "stage": "AUXILIARY/W1000/IFAM_SLEMM/INITIAL_AI",
+    "converged": true,
+    "seconds": 3.5701194312423468
+  },
+  {
+    "stage": "AUXILIARY/W1000/SLEMM",
+    "completed": true,
+    "warnings": [],
+    "guard_messages": []
+  },
+  {
+    "stage": "AUXILIARY/W500/IFAM_SLEMM/FINAL_AI",
+    "converged": true,
+    "seconds": 1.304900772869587
+  },
+  {
+    "stage": "AUXILIARY/W500/IFAM_SLEMM/INITIAL_AI",
+    "converged": true,
+    "seconds": 3.2513484582304955
+  },
+  {
+    "stage": "AUXILIARY/W500/SLEMM",
+    "completed": true,
+    "warnings": [],
+    "guard_messages": []
+  },
+  {
+    "stage": "TARGET/W1000/IFAM_SLEMM/FINAL_AI",
+    "converged": true,
+    "seconds": 0.7054733615368605
+  },
+  {
+    "stage": "TARGET/W1000/IFAM_SLEMM/FIXED_SLEMM",
+    "completed": true,
+    "warnings": [],
+    "guard_messages": []
+  },
+  {
+    "stage": "TARGET/W1000/IFAM_SLEMM/INITIAL_AI",
+    "converged": true,
+    "seconds": 3.8253389354795218
+  },
+  {
+    "stage": "TARGET/W1000/SLEMM",
+    "completed": true,
+    "warnings": [],
+    "guard_messages": []
+  },
+  {
+    "stage": "TARGET/W500/IFAM_SLEMM/FINAL_AI",
+    "converged": true,
+    "seconds": 1.2194237187504768
+  },
+  {
+    "stage": "TARGET/W500/IFAM_SLEMM/FIXED_SLEMM",
+    "completed": true,
+    "warnings": [],
+    "guard_messages": []
+  },
+  {
+    "stage": "TARGET/W500/IFAM_SLEMM/INITIAL_AI",
+    "converged": true,
+    "seconds": 3.6601621862500906
+  },
+  {
+    "stage": "TARGET/W500/SLEMM",
+    "completed": true,
+    "warnings": [],
+    "guard_messages": []
+  },
+  {
+    "stage": "bivariate/W1000/IFAM_SLEMM",
+    "optimizer": "SCIPY_L_BFGS_B_EXACT_REML_ANALYTIC_GRADIENT",
+    "success": true,
+    "status": 0,
+    "message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+    "nit": 28,
+    "nfev": 31,
+    "recorded_evaluations": 31,
+    "negative_reml": 757.0673975691936,
+    "initial_negative_reml": 837.2084427012908,
+    "objective_improvement": 80.14104513209713,
+    "gradient": [
+      0.001094033227138344,
+      -0.0006077128703332336,
+      0.00068166335895567,
+      4.7757762445112414e-05,
+      -1.7274528556559514e-05,
+      -0.00045642193762678284
+    ],
+    "gradient_max": 0.001094033227138344,
+    "gradient_tolerance": 1e-05,
+    "objective_tolerance": 1e-10,
+    "gradient_converged": false,
+    "n_trait1": 288,
+    "n_trait2": 309,
+    "n_overlapping_individuals": 269,
+    "residual_correlation_identifiable": true,
+    "correlation_parameterization": "tanh; no artificial clipping",
+    "variance_parameterization": "exp; no variance floor; zeros only approached as limits",
+    "genetic_fraction_trait1": 0.6845371329505723,
+    "genetic_fraction_trait2": 0.6726806455015226,
+    "runtime_sec": 0.34763630107045174,
+    "cpu_seconds": 0.6955661869999998,
+    "first_evaluation_sec": 0.012253941968083382,
+    "approximate_single_dense_matrix_bytes": 2851272,
+    "maxiter": 100,
+    "maxfun": 150,
+    "starts": 1
+  },
+  {
+    "stage": "bivariate/W1000/SLEMM",
+    "optimizer": "SCIPY_L_BFGS_B_EXACT_REML_ANALYTIC_GRADIENT",
+    "success": true,
+    "status": 0,
+    "message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+    "nit": 27,
+    "nfev": 28,
+    "recorded_evaluations": 28,
+    "negative_reml": 759.1050292871192,
+    "initial_negative_reml": 838.9751358789263,
+    "objective_improvement": 79.87010659180703,
+    "gradient": [
+      -1.3364075042717928e-05,
+      8.17544146602682e-06,
+      -6.3271682442110405e-06,
+      9.241696681388858e-07,
+      -6.097165991475103e-07,
+      8.954493044740072e-07
+    ],
+    "gradient_max": 1.3364075042717928e-05,
+    "gradient_tolerance": 1e-05,
+    "objective_tolerance": 1e-10,
+    "gradient_converged": false,
+    "n_trait1": 288,
+    "n_trait2": 309,
+    "n_overlapping_individuals": 269,
+    "residual_correlation_identifiable": true,
+    "correlation_parameterization": "tanh; no artificial clipping",
+    "variance_parameterization": "exp; no variance floor; zeros only approached as limits",
+    "genetic_fraction_trait1": 0.638996966796756,
+    "genetic_fraction_trait2": 0.6684042327211409,
+    "runtime_sec": 0.32062149979174137,
+    "cpu_seconds": 0.6416234350000005,
+    "first_evaluation_sec": 0.012062687426805496,
+    "approximate_single_dense_matrix_bytes": 2851272,
+    "maxiter": 100,
+    "maxfun": 150,
+    "starts": 1
+  },
+  {
+    "stage": "bivariate/W500/IFAM_SLEMM",
+    "optimizer": "SCIPY_L_BFGS_B_EXACT_REML_ANALYTIC_GRADIENT",
+    "success": true,
+    "status": 0,
+    "message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+    "nit": 31,
+    "nfev": 34,
+    "recorded_evaluations": 34,
+    "negative_reml": 756.7016816392186,
+    "initial_negative_reml": 836.9516666835593,
+    "objective_improvement": 80.24998504434075,
+    "gradient": [
+      -1.9302429620137872e-05,
+      -0.00031139322330469204,
+      5.767274665574828e-05,
+      -0.000461074404568127,
+      2.0467086663124172e-05,
+      0.0004202875337054682
+    ],
+    "gradient_max": 0.000461074404568127,
+    "gradient_tolerance": 1e-05,
+    "objective_tolerance": 1e-10,
+    "gradient_converged": false,
+    "n_trait1": 288,
+    "n_trait2": 309,
+    "n_overlapping_individuals": 269,
+    "residual_correlation_identifiable": true,
+    "correlation_parameterization": "tanh; no artificial clipping",
+    "variance_parameterization": "exp; no variance floor; zeros only approached as limits",
+    "genetic_fraction_trait1": 0.7083038914111663,
+    "genetic_fraction_trait2": 0.6898446662182088,
+    "runtime_sec": 0.4655129611492157,
+    "cpu_seconds": 0.9299023829999999,
+    "first_evaluation_sec": 0.09046848677098751,
+    "approximate_single_dense_matrix_bytes": 2851272,
+    "maxiter": 100,
+    "maxfun": 150,
+    "starts": 1
+  },
+  {
+    "stage": "bivariate/W500/SLEMM",
+    "optimizer": "SCIPY_L_BFGS_B_EXACT_REML_ANALYTIC_GRADIENT",
+    "success": true,
+    "status": 0,
+    "message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+    "nit": 28,
+    "nfev": 31,
+    "recorded_evaluations": 31,
+    "negative_reml": 758.2466940502786,
+    "initial_negative_reml": 838.1711715661859,
+    "objective_improvement": 79.92447751590726,
+    "gradient": [
+      -4.385165157791983e-06,
+      -1.1914614249621217e-05,
+      5.798268955838907e-06,
+      5.101403550997351e-07,
+      -1.3046791715793328e-06,
+      -1.704046897603816e-05
+    ],
+    "gradient_max": 1.704046897603816e-05,
+    "gradient_tolerance": 1e-05,
+    "objective_tolerance": 1e-10,
+    "gradient_converged": false,
+    "n_trait1": 288,
+    "n_trait2": 309,
+    "n_overlapping_individuals": 269,
+    "residual_correlation_identifiable": true,
+    "correlation_parameterization": "tanh; no artificial clipping",
+    "variance_parameterization": "exp; no variance floor; zeros only approached as limits",
+    "genetic_fraction_trait1": 0.6728216565533267,
+    "genetic_fraction_trait2": 0.6879767881395541,
+    "runtime_sec": 0.5138322617858648,
+    "cpu_seconds": 1.0276518869999998,
+    "first_evaluation_sec": 0.0932992473244667,
+    "approximate_single_dense_matrix_bytes": 2851272,
+    "maxiter": 100,
+    "maxfun": 150,
+    "starts": 1
+  }
+]

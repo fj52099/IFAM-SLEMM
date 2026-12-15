@@ -1,0 +1,26 @@
+{
+  "bfile": "genotypes",
+  "phenotypes": "phenotypes.tsv",
+  "folds": "folds.tsv",
+  "output": "results",
+  "annotations": {
+    "TARGET": "annotations.npz",
+    "AUXILIARY": "annotations.npz"
+  },
+  "software": {
+    "slemm_window": "../../../runtime_linux/slemm_window",
+    "slemm_fixed": "../../../runtime_linux/slemm_fixed",
+    "slemm_predict": "../../../runtime_linux/slemm_predict",
+    "hiblup": "../../../runtime_linux/hiblup",
+    "plink": "../../../runtime_linux/plink",
+    "gemma": "../../../runtime_linux/gemma"
+  },
+  "target": "TARGET",
+  "auxiliary": "AUXILIARY",
+  "windows": [
+    500,
+    1000
+  ],
+  "threads": 2,
+  "include_gwas": true
+}
