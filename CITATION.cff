@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the version of IFAM-SLEMM used in your analysis."
+type: software
+title: "IFAM-SLEMM: Single-trait and bivariate genomic prediction with functional annotations and local SNP weights"
+authors:
+  - name: "IFAM-SLEMM contributors"
+version: "1.0.0"
+license: GPL-3.0-only
+repository-code: "https://github.com/fj52099/IFAM-SLEMM"
+abstract: >-
+  IFAM-SLEMM integrates local SNP weighting in SLEMM with
+  functional annotations and genome-wide association study
+  information through IFAM-based annotation grouping and
+  variance component estimation. The bivariate extension
+  incorporates trait-specific SNP weights for both target
+  and auxiliary traits.
+keywords:
+  - genomic prediction
+  - broilers
+  - functional annotation
+  - SNP weighting
+  - bivariate prediction
