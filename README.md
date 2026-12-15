@@ -1,93 +1,283 @@
-# IFAM–SLEMM
+# IFAM-SLEMM
 
-Runnable code for post-window IFAM–SLEMM and its bivariate extension. The numerical functions are taken from the completed chicken analyses. File handling and configuration have been made portable. This repository contains synthetic example data only.
+**Integrating functional annotations and window-based SNP weighting for single-trait and bivariate genomic prediction**
 
-## Environment
+## Overview
 
-The native workflow runs on Linux x86-64. The Python-only numerical check also runs on Windows.
+IFAM-SLEMM is a genomic prediction framework that integrates window-based SNP weighting in SLEMM with functional annotations and genome-wide association study (GWAS) information using the annotation grouping and variance component estimation strategy of IFAM.
+
+The method retains the genome-wide polygenic background estimated by SLEMM while incorporating additional information from trait-relevant functional annotations and GWAS. Its bivariate extension uses trait-specific SNP weights to jointly predict genetically correlated traits.
+
+This repository provides the core implementation of IFAM-SLEMM, including single-trait and bivariate prediction, SNP weight estimation, cross-validation, and predictive performance evaluation.
+
+## Features
+
+- Window-based SNP weighting using SLEMM
+- Integration of functional annotations and training-set GWAS information
+- Variance-based grouping of functional annotations
+- Single-trait and bivariate genomic prediction
+- Trait-specific SNP weighting for bivariate models
+- Repeated fivefold cross-validation
+- Synthetic example datasets and reference predictions
+
+## Repository structure
+
+| File or directory | Description |
+|---|---|
+| `src/` | Core Python implementation of IFAM-SLEMM |
+| `native/` | Modified SLEMM C++ source code and build script |
+| `examples/` | Synthetic datasets, example configuration, and reference outputs |
+| `run.py` | Single-trait and bivariate prediction workflow |
+| `evaluate.py` | Evaluation of predictive performance |
+| `check.py` | Numerical validation of model components |
+| `B_line_tissue_configuration.tsv` | Trait-specific tissue configurations for broiler line B |
+| `VALIDATION.md` | Numerical and computational validation |
+| `requirements.txt` | Python dependencies |
+| `CITATION.cff` | Software citation metadata |
+| `LICENSE` | GNU General Public License v3.0 |
+
+## Requirements
+
+The complete prediction workflow runs on Linux (x86-64). Python-based numerical validation can also be performed on Windows.
+
+### Python dependencies
+
+The original analyses were performed using the following environment.
+
+| Software | Version |
+|---|---|
+| Python | 3.9.23 |
+| NumPy | 1.26.4 |
+| SciPy | 1.13.1 |
+| pandas | 2.2.2 |
+
+### External software
+
+| Software | Version | Purpose |
+|---|---|---|
+| SLEMM | 0.90.1 | Window-based SNP weighting and genomic prediction |
+| HIBLUP | 1.7.0 | Multi-kernel variance component estimation |
+| GEMMA | 0.98.5 | Genome-wide association analysis |
+| PLINK | 1.90b7.2 | Genotype extraction and preparation |
+
+Modified SLEMM source code is included in `native/`. External executables must be obtained separately under their respective licenses.
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/fj52099/IFAM-SLEMM.git
+cd IFAM-SLEMM
+```
+
+### 2. Install Python dependencies
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+```
+
+### 3. Perform numerical validation
+
+```bash
 python check.py
 ```
 
-The formal analysis environment was Python 3.9.23, NumPy 1.26.4, SciPy 1.13.1 and pandas 2.2.2. `requirements.txt` pins these numerical libraries. Python 3.9–3.12 is supported by the supplied code; the numerical check was additionally run on Python 3.12.
+This command checks variance component conversion, SNP weight estimation, annotation grouping, covariance kernel construction, bivariate prediction, and cross-validation metrics.
 
-Required external executables:
+External executables are not required for this step.
 
-| Configuration key | Program | Purpose |
+### 4. Compile the modified SLEMM source code
+
+The compilation requires GCC, OpenMP, Eigen, and Intel oneMKL.
+
+Set the following environment variables according to your local installation.
+
+```bash
+export EIGEN_INCLUDE=/path/to/eigen3
+export MKL_INCLUDE=/path/to/mkl/include
+export MKL_LIB=/path/to/mkl/lib
+
+bash native/build.sh
+```
+
+The build script generates two executables.
+
+- `native/bin/slemm_window` — window-based SNP weighting and weight export
+- `native/bin/slemm_fixed` — genomic prediction using fixed SNP weights
+
+The build requires `libmkl_rt.so.2`. The `IFAM_FIRSTFIT` macro should remain undefined to preserve the post-window integration strategy.
+
+## Input data
+
+| Input | Format | Description |
 |---|---|---|
-| `slemm_window` | SLEMM 0.90.1, study export build | Native window weighting and actual second-fit SNP weights |
-| `slemm_fixed` | SLEMM 0.90.1, study fixed-weight build | Single-trait prediction with IFAM weights |
-| `slemm_predict` | SLEMM 0.90.1 | Prediction from saved SNP effects |
-| `hiblup` | HIBLUP 1.7.0 | Initial and grouped multi-kernel AI-REML |
-| `gemma` | GEMMA 0.98.5 | Training-set GWAS |
-| `plink` | PLINK 1.90b7.2 | Extract raw TRAIN genotypes for GEMMA |
+| Genotypes | BED/BIM/FAM | Quality-controlled PLINK binary files |
+| Phenotypes | TSV | Individual IDs and adjusted phenotypic values |
+| Cross-validation assignments | TSV | Trait, repeat, fold, and individual ID |
+| Functional annotations | NPZ | SNP identifiers, annotation names, and binary annotation matrix |
+| Configuration | JSON | Input paths, software paths, and model parameters |
 
-The two study SLEMM source trees and their upstream GPL-3.0 license are in `native/`. They include the historical score-equation safeguard used in the analyses. `native/build.sh` builds them using GCC, OpenMP, Eigen and MKL. Set `EIGEN_INCLUDE`, `MKL_INCLUDE`, and `MKL_LIB` before running the build. Do not define `IFAM_FIRSTFIT`: this is the post-window model. Set `slemm_predict` to the original SLEMM executable used for prediction. Obtain HIBLUP, GEMMA and PLINK separately under their respective licenses. The accompanying **local** runtime folder, if supplied, is separate from the source archive.
+SNP identifiers and their order must be consistent between genotype and annotation files. Individual identifiers must be unique.
 
-## Inputs
+Missing genotypes are imputed using the genotype mode estimated from the corresponding training set.
 
-All paths in a JSON configuration are relative to that configuration file, or absolute. Inputs are:
+### Functional annotations
 
-* `bfile`: a quality-controlled PLINK BED/BIM/FAM prefix, with the same SNP order for both traits. Individual IID and SNP ID must be unique. Allele order is retained. Missing genotypes are mode-imputed from the corresponding TRAIN set; that mode also imputes validation genotypes. A TRAIN-monomorphic marker is reported instead of silently removing it.
-* `phenotypes`: tab-separated `IID` and trait columns, already adjusted according to the study's chosen phenotype convention. Missing trait records are empty or `NA`. This program does not refit environmental correction.
-* `folds`: tab-separated `Trait`, `Rep`, `Fold`, `IID`. Each row assigns one individual to its validation fold. Each target individual occurs once per repeat, with repeats and folds numbered 1–5. Supply the original frozen splits for study reproduction; the example generator makes simulated splits only.
-* `annotations`: a mapping from trait name to an NPZ file containing `SNP` (strings, length m), `FEATURES` (unique annotation names) and `M` (m × k, binary 0/1). The SNP IDs/order must exactly match BIM. Overlap is allowed. Use the annotation matrix appropriate to the target or auxiliary trait.
-* `software`: paths to the six executables above.
-* `target`; optional `auxiliary`; `windows` (normally `[500,1000]`); `threads`; `output`; `include_gwas`.
+The implementation supports overlapping binary annotation categories. Seven functional annotation categories were used in the associated study.
 
-The original seven annotation columns are `FAANG_PROMOTER`, `FAANG_TSS_PROXIMAL`, `FAANG_ENHANCER`, `FAANG_ACCESSIBLE`, `SIGCIS_UNION`, `VEP_FUNCTIONAL_UNION`, and `CONSERVED_ELEMENTS`. Original FAANG state groups are E1/E2/E12, E3–E5, E6–E10, and E11, respectively. VEP combines missense, splice and UTR annotations; SIGCIS combines the five significant cis-molQTL collections; conserved elements use phastConsElements77way. Tissue choice is expressed by the supplied matrix, not inferred from a trait label.
+| Annotation | Description |
+|---|---|
+| `FAANG_PROMOTER` | Promoters |
+| `FAANG_TSS_PROXIMAL` | Regions proximal to transcription start sites |
+| `FAANG_ENHANCER` | Enhancers |
+| `FAANG_ACCESSIBLE` | Open chromatin regions |
+| `SIGCIS_UNION` | Significant cis-molecular QTL |
+| `VEP_FUNCTIONAL_UNION` | Functional variants identified by Ensembl VEP |
+| `CONSERVED_ELEMENTS` | Evolutionarily conserved elements |
 
-`B_line_tissue_configuration.tsv` records the 17 selected B-line tissue combinations and maps the original trait codes to manuscript abbreviations. Resource-specific tissue availability remains encoded in the actual input matrices.
+Trait-specific tissue selection for the 17 economic traits in broiler line B is provided in [B_line_tissue_configuration.tsv](B_line_tissue_configuration.tsv).
 
-By default, GEMMA runs on the current TRAIN set (`-gk 1`, `-lmm 1`, `-miss 1 -maf 0 -hwe 0 -r2 1`). The GWAS kernel uses `p_wald < 0.001`, with no flanking expansion. An optional `gwas_results` mapping can instead supply existing GEMMA association files (`rs`, `p_wald`). Paths may contain `{target}`, `{auxiliary}`, `{rep}`, `{fold}`. Those files must be from exactly the current training individuals and phenotype convention. In particular, an auxiliary trait's ordinary CV GWAS is not interchangeable with GWAS on the auxiliary training set formed for a different target.
+## Example analysis
 
-## Run
+The repository includes a synthetic dataset containing:
 
-Generate the small synthetic input set:
+- 400 individuals
+- 1,600 SNPs
+- Seven functional annotation categories
+- 360 target-trait phenotypes
+- 380 auxiliary-trait phenotypes
+- Five repeats of fivefold cross-validation
+
+### Generate synthetic data
 
 ```bash
 python examples/make_example.py
 ```
 
-Edit the six executable paths in `examples/data/config.json`. The generated default paths point to a sibling `runtime_linux` directory supplied with the local handoff. Submit the native run to a compute node when using a cluster:
+Pre-generated synthetic data are also available in `examples/data/`.
+
+### Configure executable paths
+
+Edit the `software` section of `examples/data/config.json` to specify the executable paths.
+
+```json
+"software": {
+    "slemm_window": "../../native/bin/slemm_window",
+    "slemm_fixed": "../../native/bin/slemm_fixed",
+    "slemm_predict": "/path/to/original/slemm",
+    "hiblup": "/path/to/hiblup",
+    "gemma": "/path/to/gemma",
+    "plink": "/path/to/plink"
+}
+```
+
+Relative paths are resolved from the directory containing the configuration file. Replace the example absolute paths with the actual executable locations.
+
+### Run a single validation fold
 
 ```bash
 python run.py examples/data/config.json --rep 1 --fold 1
 ```
 
-This fits TARGET and AUXILIARY window weights, their IFAM weights, and bivariate SLEMM and IFAM–SLEMM at W500 and W1000. Remove `auxiliary` from the configuration for single-trait analysis only. Set `include_gwas` to `false` for annotation-only integration.
+The default configuration performs single-trait and bivariate prediction using SLEMM and IFAM-SLEMM at window sizes of 500 and 1,000 SNPs.
 
-For a full configured 5 × 5 evaluation:
+For single-trait prediction only, remove the `auxiliary` entry from the configuration file.
+
+### Run repeated fivefold cross-validation
 
 ```bash
-python run.py your_config.json --all
-python evaluate.py --root results/TARGET__AUXILIARY \
-  --phenotypes phenotypes.tsv --folds folds.tsv --out summary
+python run.py examples/data/config.json --all
 ```
 
-Alternatively, submit one `--rep R --fold F` command per scheduler task. Never run the same output fold concurrently. The program resumes completed stages if the input/configuration signature matches. Changed inputs require a new output directory. An interrupted stage can be retried by the same command; historical study outputs are not required or modified.
+The workflow supports resuming completed stages when the input data and configuration remain unchanged.
 
-`evaluate.py` also accepts `--manifest` for existing predictions. Its TSV columns are `Trait`, `Auxiliary`, `Model`, `Window`, `Rep`, `Fold`, `File`, `SHA256`; prediction files contain `IID` and `prediction`. Relative prediction paths are resolved against the manifest. This enables evaluation of existing GBLUP or other baselines without refitting them.
+### Evaluate predictive performance
 
-## Preserved statistical implementation
+After all 25 validation folds have been completed, run:
 
-1. Native SLEMM starts with equal SNP weights and applies its original window operation. Use the actual `Q_SECONDFIT.SOLVER_Q.f32` vector, not a column of ones from the effect table. The SLEMM random seed is **20261008**; **20261016** is the study CV seed. They serve different purposes.
-2. For centered dosage matrix D, h = 2p(1−p) from TRAIN and m markers, the background is `D diag(s/(m*h)) D'`. Each annotation/GWAS kernel is `D_A D_A' / sum(h_A)`.
-3. HIBLUP fits background plus candidates with AI-REML and maximum 100 iterations. Its native convergence flag is retained. The background is excluded from grouping. For largest positive candidate variance vmax, group k is `(vmax/10^k, vmax/10^(k−1)]`, k = 1,…,5. The original implementation omits components at or below `vmax/10^5`, including zero estimates.
-4. Each group takes a deduplicated union of its SNP members. Group kernels plus background are jointly refitted. An SNP in multiple final groups receives all of those contributions. The formal auxiliary-weight implementation also aliases identical candidate SNP sets; this behavior is preserved.
-5. The final weights are `t = b*s/m + sum_g(v_g*a_g*h/sum(h_g))`, then `q = t/mean(t)`. The combined covariance equals `sum(t) * D diag(q/(m*h)) D'`. Final relative weights retain overlapping contributions; the background is included once. A fixed-weight SLEMM fit estimates the overall genetic and residual variance, without another window smoothing step.
-6. The bivariate model keeps every eligible target individual. Auxiliary TRAIN includes eligible auxiliary-only individuals, excludes all target validation individuals, and may partly overlap target TRAIN. Each trait uses its own frequencies, centering and weights. The cross-kernel uses the geometric mean of the two per-marker variance coefficients. Shared-individual residual covariance is represented separately.
-7. Bivariate exact REML uses the original SciPy L-BFGS-B implementation: 100 maximum iterations, 150 evaluations, `gtol=1e-5`, `ftol=1e-10`, one start (four standardized variances 0.5, both correlations 0). Optimizer status, gradient, objective and covariance estimates are saved. Predictions are restored to target phenotype units.
-8. Evaluation pools all five OOF folds within each repeat, computes PCC/RMSE/MAE, then reports mean and sample SD across five repeats. Fold metrics are provided separately and are not averaged for the main summaries.
+```bash
+python evaluate.py \
+  --root examples/data/results/TARGET__AUXILIARY \
+  --phenotypes examples/data/phenotypes.tsv \
+  --folds examples/data/folds.tsv \
+  --out examples/data/summary
+```
 
-## Outputs and checks
+Predictive performance is evaluated using:
 
-Each fold contains window weights, initial/final variance components, 10× group membership, final SNP weights, fit status, unlabelled predictions, and a prediction manifest. Bivariate output includes fitted covariance parameters. `check.py` checks the weight-to-kernel identity, overlap handling, group boundaries, bivariate gradients/prediction, PLINK preparation, and pooled-repeat evaluation.
+- Pearson correlation coefficient (PCC)
+- Root mean squared error (RMSE)
+- Mean absolute error (MAE)
 
-`VALIDATION.md` records the actual tests performed on this packaged code. Synthetic output is an installation example, not a reproduction of the study's prediction accuracy. Reproducing the study estimates requires the study inputs and frozen splits, whose individual-level sharing permission has not yet been confirmed.
+Within each repeat, out-of-fold predictions from all five folds are pooled before calculating the evaluation metrics. Means and sample standard deviations are subsequently calculated across the five repeats.
 
-No public repository URL or DOI has been assigned. An author-selected license for the project's Python code should be added when public release is approved; the bundled upstream SLEMM source remains under its existing license.
+## Model implementation
+
+### Window-based SNP weighting
+
+SLEMM estimates local SNP weights using information from neighboring markers. The resulting second-fit SNP weights are retained to construct the genome-wide background kernel.
+
+### Functional annotation integration
+
+Functional annotation and GWAS kernels are fitted jointly with the weighted background kernel using average information restricted maximum likelihood (AI-REML).
+
+GWAS is performed exclusively within the corresponding training set. SNPs with a Wald test P-value below 0.001 are included in the GWAS kernel.
+
+Annotation categories are grouped according to their estimated variance components using the original tenfold grouping strategy. The grouped kernels and background kernel are subsequently refitted to derive the final SNP weights.
+
+The final SNP weights retain contributions from overlapping annotation groups and are normalized to a mean of one.
+
+### Bivariate genomic prediction
+
+The target and auxiliary traits are assigned separately estimated SNP weights. The cross-trait genomic covariance kernel is constructed using the geometric mean of the corresponding SNP variance coefficients.
+
+Individuals in the target validation set are excluded from both training sets. Eligible individuals with auxiliary-trait phenotypes alone can contribute to model fitting.
+
+Genetic and residual covariance parameters are estimated using exact REML with the L-BFGS-B optimizer.
+
+## Validation
+
+The implementation has undergone numerical validation, native Linux workflow testing, and restart testing using synthetic data.
+
+Reference predictions and model diagnostics are available in [examples/expected](examples/expected/).
+
+Detailed validation procedures and results are provided in [VALIDATION.md](VALIDATION.md).
+
+## Data availability
+
+All individual-level genotype and phenotype data distributed with this repository are synthetic.
+
+The original individual-level genotypes and phenotypes of broiler lines B, M, and K are not included because permission for public distribution has not yet been confirmed.
+
+This repository provides the core IFAM-SLEMM implementation and its bivariate extension. It does not include the complete training pipelines for all baseline models evaluated in the associated study.
+
+## Citation
+
+If you use IFAM-SLEMM in your research, please cite the corresponding software version.
+
+Citation metadata are available in [CITATION.cff](CITATION.cff).
+
+The underlying methods are described in the following publications.
+
+- Cheng et al. (2023). SLEMM: million-scale genomic predictions with window-based SNP weighting. *Bioinformatics*, 39, btad127. https://doi.org/10.1093/bioinformatics/btad127
+
+- Tang et al. (2026). Improving genomic prediction accuracy of complex traits by integrating massive types of functional annotation information. *Nature Communications*. https://doi.org/10.1038/s41467-026-72470-0
+
+## License
+
+IFAM-SLEMM is distributed under the GNU General Public License, version 3.0 only (GPL-3.0-only).
+
+The modified SLEMM source code retains its original copyright and license notices. The upstream license is available in [native/LICENSE-SLEMM](native/LICENSE-SLEMM).
+
+External software dependencies remain subject to their respective licenses.
+
+## Acknowledgments
+
+We acknowledge the developers of SLEMM, IFAM, HIBLUP, GEMMA, and PLINK for their contributions to genomic prediction and quantitative genetics.
+
+## Contact
+
+For questions, bug reports, or suggestions, please open an [issue](https://github.com/fj52099/IFAM-SLEMM/issues).
